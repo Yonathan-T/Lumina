@@ -22,6 +22,7 @@ yarn-error.log
 /.vscode
 /.zed
 
+./janus
 /.agents
 /*.md
 !/README.md
