@@ -24,5 +24,6 @@ yarn-error.log
 
 ./janus
 /.agents
+/.janus/
 /*.md
 !/README.md
