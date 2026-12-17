@@ -153,7 +153,7 @@
                     @endforelse
 
                     <!-- Dynamic Empty State when items dismissed/cleared -->
-                    <div x-show="clearedAll || remainingCount <= 0" class="px-4 py-8 text-center" style="display: none;">
+                    <div x-show="clearedAll" class="px-4 py-8 text-center" style="display: none;">
                         <div class="text-gray-400 dark:text-gray-500 mb-2">
                             <x-icon name="bell" class="w-7 h-7 mx-auto opacity-50" />
                         </div>
