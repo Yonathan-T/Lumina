@@ -153,7 +153,7 @@ class AiChatService
 
         $payload = $this->buildGeminiRequestPayload($messages, $systemPrompt);
 
-        $models = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'];
+        $models = ['gemini-2.5-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
         $response = null;
 
         foreach ($models as $model) {
@@ -566,7 +566,7 @@ class AiChatService
         $messages = $preparedMessages ?? $this->buildGeminiMessages($message, $conversationHistory);
         $payload = $this->buildGeminiRequestPayload($messages, $systemPrompt);
 
-        $models = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'];
+        $models = ['gemini-2.5-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
         $response = null;
 
         foreach ($models as $model) {
