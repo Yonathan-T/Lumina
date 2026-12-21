@@ -49,8 +49,8 @@ return [
 
         's3' => [
             'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID', 'f5712afdc0d58162bc697506652566d6'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY', 'f455ab61b414f337fe17aac641c1a30adc563096af7a20b7d440c6b97adabbb1'),
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
             'region' => env('AWS_DEFAULT_REGION', 'eu-west-1'),
             'bucket' => env('AWS_BUCKET', 'uploads'),
             'url' => env('AWS_URL', 'https://wcmumoudftsbgsyjufye.supabase.co/storage/v1/object/public/uploads'),

@@ -2,18 +2,8 @@
 Route::webhooks('/webhook/polar');
 Route::post('/webhooks/github', [\App\Http\Controllers\GitHubWebhookController::class, 'handle']);
 
-$verifyCronToken = function (\Illuminate\Http\Request $request): void {
-    // 1. Automatically trust Vercel's automated Cron scheduler
-    if (str_starts_with((string) $request->userAgent(), 'vercel-cron') || $request->hasHeader('x-vercel-cron-schedule')) {
-        return;
-    }
-
-    // 2. Otherwise verify token query string, Bearer token, or X-Health-Token
-    $expectedTokens = array_filter([
-        config('services.health.token'),
-        env('CRON_SECRET'),
-    ]);
-    $providedToken = $request->query('token') ?: $request->bearerToken() ?: $request->header('X-Health-Token');
+$verifyToken = function (\Illuminate\Http\Request $request, array $expectedTokens): void {
+    $providedToken = $request->bearerToken() ?: $request->header('X-Health-Token');
 
     foreach ($expectedTokens as $expected) {
         if (!empty($expected) && !empty($providedToken) && hash_equals((string) $expected, (string) $providedToken)) {
@@ -24,8 +14,17 @@ $verifyCronToken = function (\Illuminate\Http\Request $request): void {
     abort(404);
 };
 
-Route::get('/ping', function (\Illuminate\Http\Request $request) use ($verifyCronToken) {
-    $verifyCronToken($request);
+$verifyCronToken = fn (\Illuminate\Http\Request $request) => $verifyToken($request, [
+    config('services.cron.secret'),
+]);
+
+$verifyHealthToken = fn (\Illuminate\Http\Request $request) => $verifyToken($request, [
+    config('services.health.token'),
+    config('services.cron.secret'),
+]);
+
+Route::get('/ping', function (\Illuminate\Http\Request $request) use ($verifyHealthToken) {
+    $verifyHealthToken($request);
 
     $dbStatus = 'ok';
     $dbLatencyMs = 0;

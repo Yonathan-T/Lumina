@@ -71,4 +71,8 @@ return [
         'token' => env('HEALTH_CHECK_TOKEN'),
     ],
 
+    'cron' => [
+        'secret' => env('CRON_SECRET'),
+    ],
+
 ];
