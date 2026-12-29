@@ -1,10 +1,9 @@
 <x-layout :isLandingPage="true" :showSidebar="false" :showNav="true" :patternOnBody="false">
     @php
         $currentHour = (int) now()->format('H');
-        $timeScene = ($currentHour >= 5 && $currentHour < 17) 
-            ? 'alpine-dawn' 
-            : (($currentHour >= 17 && $currentHour < 23) ? 'night-coast' : 'edge-orbit');
-        $defaultScene = request('scene', $timeScene);
+        $timeScene = ($currentHour >= 5 && $currentHour < 17) ? 'alpine-dawn' : 'edge-orbit';
+        $requestedScene = request('scene');
+        $defaultScene = in_array($requestedScene, ['alpine-dawn', 'edge-orbit'], true) ? $requestedScene : $timeScene;
     @endphp
 
     {{-- Full-Page Dynamic Time-Aware ASCII Art Background (Exact Match to Landing Page) --}}
@@ -36,7 +35,7 @@
         .page-time-container {
             background-color: #07090e;
         }
-        /* Gently dimmed daytime ASCII art (alpine-dawn / ocean-sunset) */
+        /* Gently dimmed daytime ASCII art (alpine-dawn) */
         .page-time-art {
             width: 100% !important;
             height: 100% !important;
@@ -64,24 +63,6 @@
             opacity: 0.60;
         }
 
-        /* Dimmed specifically for night-coast scene to prevent white moon/sea glare */
-        .page-time-art[piece="night-coast"],
-        [data-scene="night-coast"] .page-time-art {
-            opacity: 0.52 !important;
-            filter: none !important;
-        }
-        .page-time-art[piece="night-coast"] canvas,
-        [data-scene="night-coast"] .page-time-art canvas {
-            filter: none !important;
-        }
-
-        [data-scene="night-coast"] .page-time-tint {
-            opacity: 0.35 !important;
-        }
-        [data-scene="night-coast"] .page-time-vignette {
-            opacity: 0.55 !important;
-        }
-
         /* Specific tuning for edge-orbit */
         .page-time-art[piece="edge-orbit"],
         [data-scene="edge-orbit"] .page-time-art {
@@ -103,10 +84,9 @@
             function syncHeroTimeScene() {
                 const urlParams = new URLSearchParams(window.location.search);
                 const hour = new Date().getHours();
-                const timeScene = (hour >= 5 && hour < 17) 
-                    ? 'alpine-dawn' 
-                    : ((hour >= 17 && hour < 23) ? 'night-coast' : 'edge-orbit');
-                const piece = urlParams.get('scene') || timeScene;
+                const timeScene = (hour >= 5 && hour < 17) ? 'alpine-dawn' : 'edge-orbit';
+                const requestedScene = urlParams.get('scene');
+                const piece = ['alpine-dawn', 'edge-orbit'].includes(requestedScene) ? requestedScene : timeScene;
                 const container = document.getElementById('page-time-container');
                 if (container) {
                     container.setAttribute('data-scene', piece);
@@ -119,6 +99,8 @@
 
             syncHeroTimeScene();
             document.addEventListener('livewire:navigated', syncHeroTimeScene);
+            clearInterval(window.memoMateSceneTimer);
+            window.memoMateSceneTimer = setInterval(syncHeroTimeScene, 60000);
         })();
     </script>
 </x-layout>
